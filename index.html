@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DriveEase — Car Rental System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="logo">
+    <span>Drive<em>Ease</em></span>
+    <p>Rental Management</p>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" onclick="showPage('vehicles')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v7a2 2 0 01-2 2h-2"/>
+        <circle cx="7.5" cy="17.5" r="2.5"/>
+        <circle cx="17.5" cy="17.5" r="2.5"/>
+      </svg>
+      Fleet
+    </button>
+    <button class="nav-btn" onclick="showPage('rent')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+      Rent Vehicle
+    </button>
+    <button class="nav-btn" onclick="showPage('rentals')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14,2 14,8 20,8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="16" y2="17"/>
+      </svg>
+      Rentals
+    </button>
+    <button class="nav-btn" onclick="showPage('register')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Add Vehicle
+    </button>
+  </nav>
+  <div class="sidebar-footer">v1.0 · DriveEase &copy; 2025</div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h2>Dashboard</h2>
+      <p>Overview of your rental fleet</p>
+    </div>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">Total Fleet</div>
+        <div class="value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Available</div>
+        <div class="value green" id="stat-available">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Currently Rented</div>
+        <div class="value yellow" id="stat-rented">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Active Rentals</div>
+        <div class="value" id="stat-rentals">0</div>
+      </div>
+    </div>
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:16px;font-family:'Syne',sans-serif">Available Vehicles</h3>
+    <div class="vehicles-grid" id="dash-vehicles"></div>
+  </div>
+
+  <!-- FLEET -->
+  <div class="page" id="page-vehicles">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <h2>Fleet Management</h2>
+        <p>All registered vehicles</p>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input type="text" placeholder="Search brand, model…" id="vehicle-search" oninput="renderFleet()"/>
+      <div class="tab-pills">
+        <button class="tab-pill active" data-filter="all" onclick="setFilter(this,'all')">All</button>
+        <button class="tab-pill" data-filter="Car" onclick="setFilter(this,'Car')">Cars</button>
+        <button class="tab-pill" data-filter="Luxury Car" onclick="setFilter(this,'Luxury Car')">Luxury</button>
+        <button class="tab-pill" data-filter="available" onclick="setFilter(this,'available')">Available</button>
+      </div>
+    </div>
+    <div class="vehicles-grid" id="fleet-grid"></div>
+  </div>
+
+  <!-- RENT -->
+  <div class="page" id="page-rent">
+    <div class="page-header">
+      <h2>Rent a Vehicle</h2>
+      <p>Fill in your details and select a vehicle</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start">
+      <div class="form-card">
+        <div id="rent-alert" class="alert"></div>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:18px;font-family:'Syne',sans-serif">Customer Information</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="r-name" placeholder="e.g. Ahmed Khan"/>
+        </div>
+        <div class="form-group">
+          <label>CNIC</label>
+          <input type="text" id="r-cnic" placeholder="12345-1234567-1"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="r-phone" placeholder="0300-1234567"/>
+        </div>
+        <hr style="border-color:var(--border);margin:20px 0"/>
+        <h3 style="font-size:17px;font-weight:700;margin-bottom:18px;font-family:'Syne',sans-serif">Rental Details</h3>
+        <div class="form-group">
+          <label>Select Vehicle</label>
+          <select id="r-vehicle" onchange="updateEstimate()">
+            <option value="">-- Choose a vehicle --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Number of Days</label>
+          <input type="number" id="r-days" min="1" value="1" placeholder="e.g. 3" oninput="updateEstimate()"/>
+        </div>
+        <div id="rent-estimate" style="background:var(--bg3);border-radius:10px;padding:16px;margin-bottom:18px;display:none">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Estimated Cost</div>
+          <div id="estimate-val" style="font-size:26px;font-weight:800;color:var(--accent);font-family:'Syne',sans-serif"></div>
+        </div>
+        <button class="btn" style="width:100%" onclick="doRent()">Confirm Rental</button>
+      </div>
+      <div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:14px;font-family:'Syne',sans-serif;color:var(--muted)">Available Vehicles</h3>
+        <div id="rent-fleet" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENTALS -->
+  <div class="page" id="page-rentals">
+    <div class="page-header">
+      <h2>Rental Records</h2>
+      <p>All rentals — active and returned</p>
+    </div>
+    <div class="tab-pills" style="margin-bottom:18px">
+      <button class="tab-pill active" onclick="setRentalFilter(this,'all')">All</button>
+      <button class="tab-pill" onclick="setRentalFilter(this,'active')">Active</button>
+      <button class="tab-pill" onclick="setRentalFilter(this,'returned')">Returned</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rental ID</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Days</th>
+            <th>Total Cost</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rentals-tbody"></tbody>
+      </table>
+    </div>
+    <div id="rentals-empty" class="empty" style="display:none">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+      </svg>
+      <p>No rentals found</p>
+    </div>
+  </div>
+
+  <!-- ADD VEHICLE -->
+  <div class="page" id="page-register">
+    <div class="page-header">
+      <h2>Add Vehicle</h2>
+      <p>Register a new vehicle to the fleet</p>
+    </div>
+    <div class="form-card">
+      <div id="reg-alert" class="alert"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Vehicle ID</label>
+          <input type="number" id="reg-id" placeholder="e.g. 10"/>
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="reg-type" onchange="toggleLuxury()">
+            <option value="Car">Car</option>
+            <option value="Luxury Car">Luxury Car</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Brand</label>
+          <input type="text" id="reg-brand" placeholder="e.g. Toyota"/>
+        </div>
+        <div class="form-group">
+          <label>Model</label>
+          <input type="text" id="reg-model" placeholder="e.g. Corolla"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Year</label>
+          <input type="number" id="reg-year" placeholder="2024"/>
+        </div>
+        <div class="form-group">
+          <label>Daily Rate (Rs)</label>
+          <input type="number" id="reg-rate" placeholder="e.g. 5000"/>
+        </div>
+      </div>
+      <div class="form-group" id="fuel-group">
+        <label>Fuel Type</label>
+        <select id="reg-fuel">
+          <option>Petrol</option>
+          <option>Diesel</option>
+          <option>CNG</option>
+          <option>Hybrid</option>
+          <option>Electric</option>
+        </select>
+      </div>
+      <div class="form-group" id="feat-group" style="display:none">
+        <label>Special Features</label>
+        <input type="text" id="reg-features" placeholder="e.g. Sunroof, Leather Seats, GPS"/>
+      </div>
+      <button class="btn" onclick="doRegister()">Register Vehicle</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== RECEIPT MODAL ===== -->
+<div class="modal-overlay" id="receipt-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('receipt-modal')">&#x2715;</button>
+    <h3>Rental Receipt</h3>
+    <div id="receipt-content"></div>
+    <button class="btn" style="width:100%;margin-top:20px" onclick="closeModal('receipt-modal')">Close</button>
+  </div>
+</div>
+
+<!-- ===== UPDATE RATE MODAL ===== -->
+<div class="modal-overlay" id="rate-modal">
+  <div class="modal" style="max-width:380px">
+    <button class="modal-close" onclick="closeModal('rate-modal')">&#x2715;</button>
+    <h3>Update Rate</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:18px" id="rate-modal-sub"></p>
+    <div class="form-group">
+      <label>New Daily Rate (Rs)</label>
+      <input type="number" id="new-rate-val" placeholder="Enter new rate"/>
+    </div>
+    <button class="btn" style="width:100%" onclick="doUpdateRate()">Update Rate</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+  // ======== DATA ========
+  let vehicles = [
+    {id:1, brand:"Suzuki",  model:"Alto",            year:2023, rate:2500, available:true, type:"Car",        extra:"Petrol"},
+    {id:2, brand:"Toyota",  model:"Corolla Grande",  year:2023, rate:5500, available:true, type:"Car",        extra:"Petrol"},
+    {id:3, brand:"Honda",   model:"City",            year:2022, rate:4500, available:true, type:"Car",        extra:"Petrol"},
+    {id:4, brand:"Toyota",  model:"Yaris",           year:2023, rate:4000, available:true, type:"Car",        extra:"Petrol"},
+    {id:5, brand:"Toyota",  model:"Fortuner",        year:2023, rate:9000, available:true, type:"Luxury Car", extra:"Sunroof, Leather Seats"},
+  ];
+  let rentals = [];
+  let nextCustomerID  = 101;
+  let nextRentalID    = 2001;
+  let currentFilter       = 'all';
+  let currentRentalFilter = 'all';
+  let editingRateID   = null;
+
+  // ======== RENT CALCULATION ========
+  function calcRent(v, days) {
+    if (v.type === "Car") return v.rate * days;
+    let total = v.rate * days;
+    if (days > 3) total += (days - 3) * 500;
+    return total;
+  }
+
+  // ======== NAVIGATION ========
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'vehicles')  renderFleet();
+    if (name === 'rent')      renderRentPage();
+    if (name === 'rentals')   renderRentals();
+  }
+
+  // ======== DASHBOARD ========
+  function renderDashboard() {
+    const avail  = vehicles.filter(v => v.available);
+    const rented = vehicles.filter(v => !v.available);
+    const active = rentals.filter(r => r.active);
+    document.getElementById('stat-total').textContent     = vehicles.length;
+    document.getElementById('stat-available').textContent = avail.length;
+    document.getElementById('stat-rented').textContent    = rented.length;
+    document.getElementById('stat-rentals').textContent   = active.length;
+
+    const container = document.getElementById('dash-vehicles');
+    if (!avail.length) {
+      container.innerHTML = '<div class="empty"><p>No available vehicles right now.</p></div>';
+      return;
+    }
+    container.innerHTML = avail.map(v => vehicleCardHTML(v, true)).join('');
+  }
+
+  // ======== FLEET ========
+  function renderFleet() {
+    const query = (document.getElementById('vehicle-search')?.value || '').toLowerCase();
+    let list = vehicles.filter(v => {
+      const match = (v.brand + ' ' + v.model).toLowerCase().includes(query);
+      if (currentFilter === 'all')       return match;
+      if (currentFilter === 'available') return match && v.available;
+      return match && v.type === currentFilter;
+    });
+    const grid = document.getElementById('fleet-grid');
+    grid.innerHTML = list.length
+      ? list.map(v => vehicleCardHTML(v, false)).join('')
+      : '<div class="empty"><p>No vehicles match your filter.</p></div>';
+  }
+
+  function setFilter(el, val) {
+    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentFilter = val;
+    renderFleet();
+  }
+
+  function vehicleCardHTML(v, minimal) {
+    const badge = v.available
+      ? '<span class="vehicle-badge badge-available">Available</span>'
+      : '<span class="vehicle-badge badge-rented">Rented</span>';
+    const extraLabel = v.type === 'Car' ? 'Fuel' : 'Features';
+    const actions = minimal ? '' : `
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:8px">
+        <button class="btn-ghost btn-sm" onclick="openRateModal(${v.id})">Update Rate</button>
+      </div>`;
+    return `
+      <div class="vehicle-card">
+        ${badge}
+        <div class="vehicle-type">${v.type}</div>
+        <div class="vehicle-name">${v.brand} ${v.model}</div>
+        <div class="vehicle-sub">Year: ${v.year}</div>
+        <div class="vehicle-meta">
+          <div class="meta-item"><div class="k">${extraLabel}</div><div class="v">${v.extra}</div></div>
+          <div class="meta-item"><div class="k">ID</div><div class="v">#${v.id}</div></div>
+        </div>
+        <div class="vehicle-rate">
+          <div class="r">Rs ${v.rate.toLocaleString()}<span>/day</span></div>
+        </div>
+        ${actions}
+      </div>`;
+  }
+
+  // ======== RENT PAGE ========
+  function renderRentPage() {
+    const avail  = vehicles.filter(v => v.available);
+    const select = document.getElementById('r-vehicle');
+    select.innerHTML = '<option value="">-- Choose a vehicle --</option>' +
+      avail.map(v => `<option value="${v.id}">${v.brand} ${v.model} (Rs ${v.rate.toLocaleString()}/day)</option>`).join('');
+
+    const fleet = document.getElementById('rent-fleet');
+    fleet.innerHTML = avail.length ? avail.map(v => `
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color 0.15s"
+           onclick="selectVehicle(${v.id})" id="rv-${v.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-weight:600">${v.type}</div>
+            <div style="font-weight:600;font-family:'Syne',sans-serif">${v.brand} ${v.model}</div>
+            <div style="font-size:13px;color:var(--muted)">${v.year} &middot; ${v.extra}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:18px;font-weight:700;color:var(--accent);font-family:'Syne',sans-serif">Rs ${v.rate.toLocaleString()}</div>
+            <div style="font-size:12px;color:var(--muted)">per day</div>
+          </div>
+        </div>
+      </div>`).join('') :
+      '<div class="empty"><p>No vehicles available right now.</p></div>';
+    updateEstimate();
+  }
+
+  function selectVehicle(id) {
+    document.getElementById('r-vehicle').value = id;
+    document.querySelectorAll('[id^="rv-"]').forEach(el => {
+      el.style.borderColor = 'var(--border)';
+      el.style.background  = 'var(--card)';
+    });
+    const el = document.getElementById('rv-' + id);
+    if (el) {
+      el.style.borderColor = 'var(--accent)';
+      el.style.background  = 'rgba(200,240,74,0.05)';
+    }
+    updateEstimate();
+  }
+
+  function updateEstimate() {
+    const vid  = parseInt(document.getElementById('r-vehicle').value);
+    const days = parseInt(document.getElementById('r-days').value);
+    const el   = document.getElementById('rent-estimate');
+    if (!vid || !days || days < 1) { el.style.display = 'none'; return; }
+    const v = vehicles.find(x => x.id === vid);
+    if (!v) return;
+    document.getElementById('estimate-val').textContent = 'Rs ' + calcRent(v, days).toLocaleString();
+    el.style.display = 'block';
+  }
+
+  function doRent() {
+    const name    = document.getElementById('r-name').value.trim();
+    const cnic    = document.getElementById('r-cnic').value.trim();
+    const phone   = document.getElementById('r-phone').value.trim();
+    const vid     = parseInt(document.getElementById('r-vehicle').value);
+    const days    = parseInt(document.getElementById('r-days').value);
+    const alertEl = document.getElementById('rent-alert');
+
+    const showErr = (msg) => { alertEl.className = 'alert alert-error show'; alertEl.textContent = msg; };
+    alertEl.className = 'alert';
+
+    if (!name)          return showErr('Please enter customer name.');
+    if (!cnic)          return showErr('Please enter CNIC.');
+    if (!phone)         return showErr('Please enter phone number.');
+    if (!vid)           return showErr('Please select a vehicle.');
+    if (!days || days < 1) return showErr('Days must be at least 1.');
+
+    const v = vehicles.find(x => x.id === vid);
+    if (!v)           return showErr('Vehicle not found.');
+    if (!v.available) return showErr('This vehicle is already rented.');
+
+    const cost = calcRent(v, days);
+    const cid  = nextCustomerID++;
+    const rid  = nextRentalID++;
+
+    rentals.push({
+      id: rid, customerID: cid, customerName: name, cnic, phone,
+      vehicleID: vid, vehicleName: v.brand + ' ' + v.model,
+      vehicleType: v.type, days, cost, active: true
+    });
+    v.available = false;
+
+    showReceipt({ id: rid, customerID: cid, customerName: name, cnic, phone, vehicle: v, days, cost });
+
+    ['r-name','r-cnic','r-phone','r-days'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('r-vehicle').value = '';
+    document.getElementById('rent-estimate').style.display = 'none';
+    alertEl.className = 'alert';
+    renderRentPage();
+    showToast('Vehicle rented successfully!', 'success');
+  }
+
+  function showReceipt(data) {
+    document.getElementById('receipt-content').innerHTML = `
+      <div style="margin-bottom:18px">
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Rental ID</div>
+        <div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif">#${data.id}</div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Customer</div>
+        <div class="receipt">
+          <div class="receipt-row"><span class="k">Name</span><span>${data.customerName}</span></div>
+          <div class="receipt-row"><span class="k">Customer ID</span><span>#${data.customerID}</span></div>
+          <div class="receipt-row"><span class="k">CNIC</span><span>${data.cnic}</span></div>
+          <div class="receipt-row"><span class="k">Phone</span><span>${data.phone}</span></div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Vehicle</div>
+        <div class="receipt">
+          <div class="receipt-row"><span class="k">Vehicle</span><span>${data.vehicle.brand} ${data.vehicle.model}</span></div>
+          <div class="receipt-row"><span class="k">Type</span><span>${data.vehicle.type}</span></div>
+          <div class="receipt-row"><span class="k">Year</span><span>${data.vehicle.year}</span></div>
+          <div class="receipt-row"><span class="k">Daily Rate</span><span>Rs ${data.vehicle.rate.toLocaleString()}</span></div>
+          <div class="receipt-row"><span class="k">Days</span><span>${data.days}</span></div>
+          <div class="receipt-row"><span class="k">Total Cost</span><span style="color:var(--accent)">Rs ${data.cost.toLocaleString()}</span></div>
+        </div>
+      </div>`;
+    openModal('receipt-modal');
+  }
+
+  // ======== RENTALS TABLE ========
+  function renderRentals() {
+    const list = rentals.filter(r => {
+      if (currentRentalFilter === 'active')   return r.active;
+      if (currentRentalFilter === 'returned') return !r.active;
+      return true;
+    });
+    const tbody = document.getElementById('rentals-tbody');
+    const empty = document.getElementById('rentals-empty');
+    if (!list.length) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>#${r.id}</strong></td>
+        <td>${r.customerName}<br><small style="color:var(--muted)">#${r.customerID}</small></td>
+        <td>${r.vehicleName}<br><small style="color:var(--muted)">${r.vehicleType}</small></td>
+        <td>${r.days} days</td>
+        <td style="font-weight:600;color:var(--accent)">Rs ${r.cost.toLocaleString()}</td>
+        <td>
+          <span class="status-pill" style="${r.active
+            ? 'background:rgba(74,240,160,0.12);color:var(--success)'
+            : 'background:rgba(136,136,160,0.12);color:var(--muted)'}">
+            ${r.active ? 'Active' : 'Returned'}
+          </span>
+        </td>
+        <td>
+          ${r.active
+            ? `<button class="btn btn-danger btn-sm" onclick="doReturn(${r.id})">Return</button>`
+            : '<span style="color:var(--muted);font-size:13px">Closed</span>'}
+          <button class="btn-ghost btn-sm" style="margin-left:6px" onclick="viewReceipt(${r.id})">Receipt</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function setRentalFilter(el, val) {
+    document.querySelectorAll('#page-rentals .tab-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentRentalFilter = val;
+    renderRentals();
+  }
+
+  function doReturn(rid) {
+    const r = rentals.find(x => x.id === rid);
+    if (!r || !r.active) return;
+    r.active = false;
+    const v = vehicles.find(x => x.id === r.vehicleID);
+    if (v) v.available = true;
+    renderRentals();
+    showToast('Vehicle returned. Rental #' + rid + ' closed.', 'success');
+  }
+
+  function viewReceipt(rid) {
+    const r = rentals.find(x => x.id === rid);
+    if (!r) return;
+    const v = vehicles.find(x => x.id === r.vehicleID);
+    showReceipt({
+      id: r.id, customerID: r.customerID, customerName: r.customerName,
+      cnic: r.cnic, phone: r.phone,
+      vehicle: v || {brand:'N/A', model:'', type: r.vehicleType, year:'', rate:0},
+      days: r.days, cost: r.cost
+    });
+  }
+
+  // ======== REGISTER ========
+  function toggleLuxury() {
+    const t = document.getElementById('reg-type').value;
+    document.getElementById('fuel-group').style.display  = t === 'Car' ? '' : 'none';
+    document.getElementById('feat-group').style.display  = t === 'Luxury Car' ? '' : 'none';
+  }
+
+  function doRegister() {
+    const id      = parseInt(document.getElementById('reg-id').value);
+    const brand   = document.getElementById('reg-brand').value.trim();
+    const model   = document.getElementById('reg-model').value.trim();
+    const year    = parseInt(document.getElementById('reg-year').value);
+    const rate    = parseFloat(document.getElementById('reg-rate').value);
+    const type    = document.getElementById('reg-type').value;
+    const alertEl = document.getElementById('reg-alert');
+
+    const showErr = (msg) => { alertEl.className = 'alert alert-error show'; alertEl.textContent = msg; };
+    alertEl.className = 'alert';
+
+    if (!id || isNaN(id))               return showErr('Please enter a valid Vehicle ID.');
+    if (vehicles.find(v => v.id === id)) return showErr('Vehicle ID already exists.');
+    if (!brand)                          return showErr('Please enter brand.');
+    if (!model)                          return showErr('Please enter model.');
+    if (!year || year < 1990 || year > 2030) return showErr('Please enter a valid year.');
+    if (!rate || rate <= 0)              return showErr('Rate must be greater than 0.');
+
+    const extra = type === 'Car'
+      ? document.getElementById('reg-fuel').value
+      : document.getElementById('reg-features').value.trim() || 'Standard';
+
+    vehicles.push({id, brand, model, year, rate, available: true, type, extra});
+    alertEl.className = 'alert alert-success show';
+    alertEl.textContent = `Vehicle #${id} — ${brand} ${model} registered successfully.`;
+    ['reg-id','reg-brand','reg-model','reg-year','reg-rate'].forEach(x => document.getElementById(x).value = '');
+    showToast('Vehicle added to fleet!', 'success');
+  }
+
+  // ======== RATE UPDATE ========
+  function openRateModal(id) {
+    const v = vehicles.find(x => x.id === id);
+    if (!v) return;
+    editingRateID = id;
+    document.getElementById('rate-modal-sub').textContent =
+      `${v.brand} ${v.model} · Current: Rs ${v.rate.toLocaleString()}/day`;
+    document.getElementById('new-rate-val').value = v.rate;
+    openModal('rate-modal');
+  }
+
+  function doUpdateRate() {
+    const newRate = parseFloat(document.getElementById('new-rate-val').value);
+    if (!newRate || newRate <= 0) { showToast('Rate must be greater than 0.', 'error'); return; }
+    const v = vehicles.find(x => x.id === editingRateID);
+    if (!v) return;
+    v.rate = newRate;
+    closeModal('rate-modal');
+    renderFleet();
+    showToast(`Rate updated to Rs ${newRate.toLocaleString()}/day`, 'success');
+  }
+
+  // ======== MODAL ========
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+
+  // ======== TOAST ========
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = 'toast ' + type + ' show';
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  // ======== INIT ========
+  renderDashboard();
+</script>
+</body>
+</html>
